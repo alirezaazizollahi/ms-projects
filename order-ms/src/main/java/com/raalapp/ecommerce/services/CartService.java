@@ -8,6 +8,8 @@ import com.raalapp.ecommerce.dtos.ProductResponse;
 import com.raalapp.ecommerce.dtos.UserResponse;
 import com.raalapp.ecommerce.models.CartItem;
 import com.raalapp.ecommerce.repositories.CartItemRepository;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,7 @@ public class CartService {
     int attempt = 0;
 
 //    @CircuitBreaker(name = "productService", fallbackMethod = "addToCartFallBack")
+@Retry(name = "retryBreaker", fallbackMethod = "addToCartFallBack")
     public boolean addToCart(CartItemRequest request) {
         System.out.println("ATTEMPT COUNT: " + ++attempt);
         // Look for product
@@ -56,8 +59,7 @@ public class CartService {
          return true;
     }
 
-    public boolean addToCartFallBack(String userId,
-                                     CartItemRequest request,
+    public boolean addToCartFallBack(CartItemRequest request,
                                      Exception exception) {
         exception.printStackTrace();
         return false;

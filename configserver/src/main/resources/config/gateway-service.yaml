@@ -1,0 +1,76 @@
+server:
+  port: 8070
+
+#spring:  #moved the application configuration to java based configuration (GatewayConfig.java)
+#  cloud:
+#    gateway:
+#      server:
+#        webflux:
+#          routes:
+#            - id: product-service
+#              #              uri: http://localhost:8083
+#              uri: lb://PRODUCT-SERVICE
+#              predicates:
+#                - Path=/products/**
+#              filters:
+#                - RewritePath=/products(?<segment>/?.*),/api/products${segment}
+#            - id: order-service
+#              #              uri: http://localhost:8084
+#              uri: lb://ORDER-SERVICE
+#              predicates:
+#                - Path=/orders/**, /cart/**
+#              filters:
+#                - "RewritePath=/(?<segment>.*),/api/${segment}"
+#            - id: user-service
+#              #              uri: http://localhost:8082
+#              uri: lb://USER-SERVICE
+#              predicates:
+#                - Path=/users/**
+#              filters:
+#                - "RewritePath=/users(?<segment>/?.*),/api/users${segment}"
+#            - id: eureka-server
+#              uri: http://localhost:8761
+#              predicates:
+#                - Path=/eureka/main
+#              filters:
+#                - SetPath=/
+#
+#            - id: eureka-server-static
+#              uri: http://localhost:8761
+#              predicates:
+#                - Path=/eureka/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+
+  tracing:
+    sampling:
+      probability: 1.0
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      ecomBreaker:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        waitDurationInOpenState: 30s
+        failureRateThreshold: 50
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        slidingWindowType: count_based
+
+#logging:
+#  level:
+#    root: info
+#    org.springframework.cloud.gateway.route.RouteDefinitionLocator: info
+#    org.springframework.cloud.gateway: trace

@@ -21,7 +21,7 @@ public class CartController {
     public ResponseEntity<String> addToCart(
             @RequestBody CartItemRequest request) {
         if (!cartService.addToCart(request)) {
-            return ResponseEntity.badRequest().body("Product out of Stock or User or Product not found");
+            return ResponseEntity.badRequest().body("Not able to finish the request | Product out of Stock or User or Product not found");
         }
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }

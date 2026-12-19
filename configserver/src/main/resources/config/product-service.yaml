@@ -4,8 +4,8 @@ server:
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/products
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
+    username: ${DB_USER:myuser}
+    password: ${DB_PASSWORD:mypassword}
     driver-class-name: org.postgresql.Driver
 
   jpa:
